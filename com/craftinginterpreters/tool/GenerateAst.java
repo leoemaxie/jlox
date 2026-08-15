@@ -33,21 +33,40 @@ public class GenerateAst {
     writer.println("import java.util.List;");
     writer.println();
     writer.println("abstract class " + baseName + "{ ");
+    
+    defineVisitor(writer, baseName, types);
+    
     writer.println();
     writer.println("}");
 
-    for (type : types) {
+    for (String type : types) {
       String className = type.split(":")[0].trim();
       String fields = type.split(":")[1].trim();
-      defineType(writer, baseName, className, fields)
+      defineType(writer, baseName, className, fields);
+    }
+
+   // The base accept() method
+    writer.println();
+    writer.println("  abstract <R> R accept(Visitor<R> visitor);");
+  }
+
+  private static void defineVisitor(
+    PrintWriter writer, String baseName, List<String> types
+  ) {
+    writer.println("  interface Visitor<R> {");
+
+    for (String type: types) {
+      String typeName = type.split(":")[0].trim();
+      writer.println("    R vist" + typeName + baseName + "(" +
+          typeName + " " + baseName.toLowerCase() + ");"
+      );
     }
   }
 
   private static void defineType(
     PrintWriter writer, String baseName, String className, String fieldList
   ) throws IOException {
-    writer.println("  static class " + className + "extends " + baseName " {");
-  }
+    writer.println("  static class " + className + "extends " + baseName + " {");
   
     // Constructor.
     writer.println("    " + className + "(" + fieldList + ") {");
@@ -61,6 +80,13 @@ public class GenerateAst {
 
     writer.println("    }");
 
+    // Visitor Pattern
+    writer.println();
+    writer.println("    @Override");
+    writer.println("    <R> R accept(Visitor<R> visitor) {");
+    writer.println("      return visitor.visit" + className + baseName + "(this);");
+    writer.println("    }");
+
     // Fields.
     writer.println();
     for (String field : fields) {
@@ -68,4 +94,5 @@ public class GenerateAst {
     }
 
     writer.println("  }");
+  }
 }
