@@ -15,10 +15,10 @@ public class GenerateAst {
     String outputDir = args[0];
 
     defineAst(outputDir, "Expr", Arrays.asList(
-      "Binary   : Expr Left, Token operator, Expr Right",
+      "Binary   : Expr left, Token operator, Expr right",
       "Literal  : Object value",
       "Grouping : Expr expression",
-      "Unary    : Token operator, Expr Right"
+      "Unary    : Token operator, Expr right"
     ));
   }
 
@@ -32,12 +32,12 @@ public class GenerateAst {
     writer.println();
     writer.println("import java.util.List;");
     writer.println();
-    writer.println("abstract class " + baseName + "{ ");
+    writer.println("abstract class " + baseName + " { ");
     
     defineVisitor(writer, baseName, types);
     
     writer.println();
-    writer.println("}");
+    writer.println("  }");
 
     for (String type : types) {
       String className = type.split(":")[0].trim();
@@ -48,6 +48,8 @@ public class GenerateAst {
    // The base accept() method
     writer.println();
     writer.println("  abstract <R> R accept(Visitor<R> visitor);");
+    writer.println("}");
+    writer.close();
   }
 
   private static void defineVisitor(
@@ -57,7 +59,7 @@ public class GenerateAst {
 
     for (String type: types) {
       String typeName = type.split(":")[0].trim();
-      writer.println("    R vist" + typeName + baseName + "(" +
+      writer.println("    R visit" + typeName + baseName + "(" +
           typeName + " " + baseName.toLowerCase() + ");"
       );
     }
@@ -66,7 +68,7 @@ public class GenerateAst {
   private static void defineType(
     PrintWriter writer, String baseName, String className, String fieldList
   ) throws IOException {
-    writer.println("  static class " + className + "extends " + baseName + " {");
+    writer.println("  static class " + className + " extends " + baseName + " {");
   
     // Constructor.
     writer.println("    " + className + "(" + fieldList + ") {");
@@ -94,5 +96,6 @@ public class GenerateAst {
     }
 
     writer.println("  }");
+    writer.println();
   }
 }

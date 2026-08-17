@@ -9,6 +9,7 @@ import java.nio.file.Paths;
 import java.util.List;
 
 import com.craftinginterpreters.lox.Token;
+import static com.craftinginterpreters.lox.TokenType.*;
 
 public class Lox {
     static boolean hadError = false;
@@ -37,11 +38,12 @@ public class Lox {
         BufferedReader reader = new BufferedReader(input);
 
         for (;;) {
-            System.out.println("> ");
+            System.out.print("> ");
             String line = reader.readLine();
 
             if (line == null) break;
             run(line);
+            System.out.println();
             hadError = false;
         }
     }
@@ -49,10 +51,12 @@ public class Lox {
     private static void run(String source) {
         Scanner scanner = new Scanner(source);
         List<Token> tokens = scanner.scanTokens();
+        Parser parser = new Parser(tokens);
+        Expr expression = parser.parse();
 
-        for (Token token : tokens) {
-            System.out.print(token);
-        }
+        // Stops if there was syntax error
+        if (hadError) return;
+        System.out.println(new AstPrinter().print(expression));
     }
 
     static void error (int line, String message) {
@@ -60,7 +64,16 @@ public class Lox {
     }
 
     private static void report(int line, String where, String message) {
-        System.err.println("[ line" + line + "] error" + where + ":" +  message);
+        System.err.println("[line" + line + "] error" + where + ":" +  message);
         hadError = true;
+    }
+
+    static void error(Token token, String message) {
+        if (token.type == EOF) {
+            report (token.line, " at end ", message);
+        }
+        else {
+            report(token.line, " at '", token.lexeme + "'" + message);
+        }
     }
 }
